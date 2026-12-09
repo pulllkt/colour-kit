@@ -60,7 +60,7 @@
 
   <section id="contrast" aria-labelledby="h-contrast">
     <h2 id="h-contrast">Contrast checker</h2>
-    <p class="note"><code>contrast()</code>, <code>passes()</code> and <code>readableOn()</code>. WCAG ratio for one pair of colours, not a verdict on a whole palette.</p>
+    <p class="note"><code>contrast()</code>, <code>passes()</code>, <code>apca()</code> and <code>readableOn()</code>. The WCAG 2 ratio, plus APCA (a draft candidate for WCAG 3) which is signed: light text on dark does not read like dark on light. One pair of colours, not a verdict on a whole palette.</p>
     <div class="row">
       <label>Text <input type="color" id="fgPick" value="#3b3cf0" aria-label="Text colour picker"> <input type="text" id="fgHex" value="#3b3cf0" aria-label="Text colour hex" maxlength="7"></label>
       <label>Background <input type="color" id="bgPick" value="#ffffff" aria-label="Background colour picker"> <input type="text" id="bgHex" value="#ffffff" aria-label="Background colour hex" maxlength="7"></label>
@@ -72,6 +72,15 @@
       <div class="badges" id="badges" aria-live="polite"></div>
     </div>
     <p class="note" id="readable"></p>
+  </section>
+
+  <section id="ladder" aria-labelledby="h-ladder">
+    <h2 id="h-ladder">Tints and shades: HSL against OKLCH</h2>
+    <p class="note"><code>ladder()</code> and <code>ladderOklch()</code>, with <code>toOklch()</code> reading each step. Pick a colour. The numbers under each step are its perceived lightness (OKLCH L). The OKLCH row steps evenly; the HSL row does not, and blues and yellows show it most.</p>
+    <div class="row">
+      <label>Colour <input type="color" id="ladPick" value="#3b3cf0" aria-label="Colour for the ladder"> <input type="text" id="ladHex" value="#3b3cf0" aria-label="Ladder colour hex" maxlength="7"></label>
+    </div>
+    <div class="views" id="ladders"></div>
   </section>
 
   <section id="harmony" aria-labelledby="h-harmony">
@@ -121,7 +130,7 @@
 <div id="toast" role="status"></div>
 
 <script type="module">
-import { clampHex, contrast, passes, readableOn, harmonise, HARMONIES, gradientOf, nameOf, searchColours, searchPalettes, simulate, VIEWS, extractPalette } from "./lib/index.js";
+import { apca, apcaLevel, toOklch, ladder, ladderOklch, clampHex, contrast, passes, readableOn, harmonise, HARMONIES, gradientOf, nameOf, searchColours, searchPalettes, simulate, VIEWS, extractPalette } from "./lib/index.js";
 
 const $ = (id) => document.getElementById(id);
 const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1400); };
@@ -146,8 +155,32 @@ function renderContrast() {
   $("sample").style.cssText = `background:${bg};color:${fg}`;
   const badge = (label, ok) => `<span class="badge ${ok ? "ok" : "no"}">${ok ? "Pass" : "Fail"}: ${label}</span>`;
   $("badges").innerHTML = `<span class="badge" style="background:#fff;color:#111">${r.toFixed(2)} : 1</span>` + badge("body text AA (4.5)", p.bodyAA) + badge("body text AAA (7)", p.bodyAAA) + badge("large text AA (3)", p.largeAA);
-  $("readable").textContent = `Easiest text colour on ${bg}: ${readableOn(bg)} (${nameOf(bg)}).`;
+  const lc = apca(fg, bg), lvl = apcaLevel(lc);
+  $("badges").innerHTML += `<span class="badge" style="background:#fff;color:#111">APCA Lc ${lc.toFixed(1)}</span><span class="badge ${lvl === "fail" ? "no" : "ok"}">${lvl === "fail" ? "Below APCA guide levels" : "APCA guide: " + lvl.replace("-", " ")}</span>`;
+  const [L, C, h] = toOklch(fg);
+  $("readable").textContent = `Easiest text colour on ${bg}: ${readableOn(bg)} (${nameOf(bg)}). Text colour in OKLCH: L ${L.toFixed(3)}, C ${C.toFixed(3)}, h ${h.toFixed(1)}°.`;
 }
+
+/* ---------- ladders ---------- */
+function renderLadders() {
+  const hex = clampHex($("ladHex").value);
+  if (!hex) return;
+  const box = $("ladders"); box.textContent = "";
+  [["HSL ladder()", ladder(hex)], ["OKLCH ladderOklch()", ladderOklch(hex)]].forEach(([label, steps]) => {
+    const row = document.createElement("div"); row.className = "view";
+    const lab = document.createElement("div"); lab.innerHTML = `<b>${label}</b>`;
+    const col = document.createElement("div");
+    const strip = document.createElement("div"); strip.className = "strip";
+    const nums = document.createElement("div"); nums.style.cssText = "display:flex;font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin-top:4px";
+    steps.forEach((s) => {
+      const i = document.createElement("i"); i.style.background = s; strip.append(i);
+      const n = document.createElement("span"); n.style.flex = "1"; n.textContent = toOklch(s)[0].toFixed(2); nums.append(n);
+    });
+    col.append(strip, nums); row.append(lab, col); box.append(row);
+  });
+}
+syncPair($("ladPick"), $("ladHex"));
+$("ladPick").addEventListener("input", renderLadders); $("ladHex").addEventListener("input", renderLadders);
 
 /* ---------- harmonies ---------- */
 HARMONIES.forEach((h) => $("harmonySel").add(new Option(h.name, h.id)));
@@ -252,7 +285,7 @@ function renderNames() {
 }
 $("nameSearch").oninput = renderNames;
 
-renderContrast(); roll(); renderPalettes(); renderNames();
+renderContrast(); renderLadders(); roll(); renderPalettes(); renderNames();
 </script>
 </body>
 </html>

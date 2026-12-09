@@ -1,5 +1,7 @@
 # colour-kit
 
+[![CI](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml)
+
 A small colour toolkit for TypeScript and JavaScript. No dependencies, no DOM needed (except one optional browser helper), MIT licensed.
 
 It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so anyone can use it.
@@ -9,6 +11,8 @@ It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so a
 ## What it does
 
 - **Contrast**: WCAG relative luminance and contrast ratio, AA/AAA checks for one pair of colours, and black-or-white text for any background.
+- **APCA**: the draft WCAG 3 contrast measure, signed so light-on-dark and dark-on-light read differently, with the usual guide levels. Checked against the published reference values.
+- **OKLCH**: convert any colour to OKLab or OKLCH and back, with gamut-safe chroma reduction, and nine-step tint and shade ladders that are even in perceived lightness (HSL ladders are not).
 - **Harmonies**: analogous, complementary, split, triad, square, mono and shades. Lock any swatch and the rest are built around it. Pass your own `rand` for repeatable results.
 - **Names**: the nearest everyday name for any colour, from a list of 92 English and Hindi names (Kesar, Haldi, Neel, Mehendi and others), plus search by name or hex.
 - **Palettes**: nineteen ready-made palettes you can search by mood ("wedding", "calm", "festival").
@@ -18,10 +22,13 @@ It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so a
 ## Use
 
 ```ts
-import { contrast, passes, readableOn, harmonise, nameOf, simulate, extractFromPixels } from "colour-kit";
+import { contrast, passes, apca, toOklch, ladderOklch, readableOn, harmonise, nameOf, simulate, extractFromPixels } from "colour-kit";
 
 const ratio = contrast("#3b3cf0", "#ffffff");   // 6.79
 passes(ratio);                                  // { bodyAA: true, bodyAAA: false, largeAA: true }
+apca("#000000", "#ffffff");                     // 106.04 (negative for light text on dark)
+toOklch("#ff0000");                             // [0.628, 0.258, 29.2]
+ladderOklch("#3b3cf0");                         // nine tints and shades, even in perceived lightness
 readableOn("#ffd02e");                          // "#000000"
 nameOf("#ffa31a");                              // "Kesar"
 simulate("#e03131", "deutan");                  // how that red looks to a green-blind viewer
@@ -48,7 +55,9 @@ The demo lives in `docs/` and is served by GitHub Pages. `docs/lib/` is the comp
 
 ## Status
 
-Version 0.1, new and small. It has not been published to npm yet. Issues and pull requests are welcome.
+Version 0.2, new and small. It has not been published to npm yet. Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+APCA is still a draft standard. Use `contrast()` wherever you must meet WCAG 2 AA or AAA.
 
 ## Licence
 

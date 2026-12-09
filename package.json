@@ -1,7 +1,7 @@
 {
   "name": "colour-kit",
-  "version": "0.1.0",
-  "description": "Small, dependency-free colour toolkit: WCAG contrast, harmonies with locked swatches, nearest colour names, colour-vision previews and palette extraction from pixels.",
+  "version": "0.2.0",
+  "description": "Small, dependency-free colour toolkit: WCAG and APCA contrast, OKLCH, harmonies with locked swatches, nearest colour names, colour-vision previews and palette extraction from pixels.",
   "type": "module",
   "license": "MIT",
   "main": "./dist/src/index.js",

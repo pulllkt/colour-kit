@@ -1,4 +1,7 @@
 export { clampHex, toRgb, rgbToHex, luminance, contrast, passes, readableOn } from "./core.js";
+export { apca, apcaLevel } from "./apca.js";
+export { toOklab, toOklch, oklchToHex, ladderOklch } from "./oklch.js";
+export type { Oklch } from "./oklch.js";
 export { rgbToHsl, hslToHex, harmonise, HARMONIES, gradientOf, safeHex, ladder } from "./harmony.js";
 export type { Harmony, Swatch } from "./harmony.js";
 export { COLOUR_NAMES, nameOf, searchColours, PALETTES, searchPalettes } from "./names.js";

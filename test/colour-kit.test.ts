@@ -17,6 +17,11 @@ import {
   simulate,
   PALETTES,
   COLOUR_NAMES,
+  apca,
+  apcaLevel,
+  toOklch,
+  oklchToHex,
+  ladderOklch,
 } from "../src/index.js";
 
 test("clampHex normalises and rejects", () => {
@@ -124,4 +129,62 @@ test("extractFromPixels never returns duplicates when the picture has fewer colo
   const out = extractFromPixels(px, 5);
   assert.deepEqual(out, ["#e03131", "#2f80ed"]);
   assert.deepEqual(extractFromPixels([10, 10, 10, 255], 4), ["#0a0a0a"]);
+});
+
+const near = (a: number, b: number, tol: number, msg = "") => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} vs ${b}`);
+
+test("toOklch matches published reference values", () => {
+  const white = toOklch("#ffffff");
+  near(white[0], 1, 0.001, "white L");
+  near(white[1], 0, 0.001, "white C");
+  const black = toOklch("#000000");
+  near(black[0], 0, 0.001, "black L");
+  const red = toOklch("#ff0000");
+  near(red[0], 0.62796, 0.001); near(red[1], 0.25768, 0.001); near(red[2], 29.23, 0.05);
+  const blue = toOklch("#0000ff");
+  near(blue[0], 0.45201, 0.001); near(blue[1], 0.31321, 0.001); near(blue[2], 264.05, 0.05);
+  const green = toOklch("#00ff00");
+  near(green[0], 0.86644, 0.001); near(green[1], 0.29483, 0.001); near(green[2], 142.5, 0.05);
+});
+
+test("oklch round trip returns the same hex", () => {
+  for (const hex of ["#3b3cf0", "#ee520c", "#10b6e0", "#808080", "#f8aaf6", "#000000", "#ffffff"]) {
+    assert.equal(oklchToHex(...toOklch(hex)), hex);
+  }
+});
+
+test("oklchToHex pulls an out-of-gamut colour back in without changing its lightness much", () => {
+  const hex = oklchToHex(0.7, 0.4, 150);
+  assert.match(hex, /^#[0-9a-f]{6}$/);
+  near(toOklch(hex)[0], 0.7, 0.02, "lightness kept");
+  assert.equal(oklchToHex(2, 0.1, 10), "#ffffff");
+  assert.equal(oklchToHex(-1, 0.1, 10), "#000000");
+});
+
+test("ladderOklch is nine steps, light to dark, evenly spaced in lightness", () => {
+  const ls = ladderOklch("#3b3cf0").map((h) => toOklch(h)[0]);
+  assert.equal(ls.length, 9);
+  assert.deepEqual([...ls].sort((a, b) => b - a), ls);
+  for (let i = 1; i < ls.length; i++) near(ls[i - 1] - ls[i], 0.085, 0.004, `step ${i}`);
+  for (const hex of ["#ffd02e", "#10b6e0", "#808080"]) {
+    const l = ladderOklch(hex).map((h) => toOklch(h)[0]);
+    for (let i = 1; i < l.length; i++) near(l[i - 1] - l[i], 0.085, 0.006, `${hex} step ${i}`);
+  }
+});
+
+test("apca matches reference values and is signed", () => {
+  near(apca("#000000", "#ffffff"), 106.04, 0.05);
+  near(apca("#ffffff", "#000000"), -107.88, 0.05);
+  near(apca("#888888", "#ffffff"), 63.06, 0.05);
+  assert.equal(apca("#777777", "#777777"), 0);
+  assert.ok(apca("#12235c", "#ffffff") > 0 && apca("#ffffff", "#12235c") < 0);
+});
+
+test("apcaLevel maps Lc to the usual guide levels by magnitude", () => {
+  assert.equal(apcaLevel(106), "body-small");
+  assert.equal(apcaLevel(-80), "body");
+  assert.equal(apcaLevel(63), "large");
+  assert.equal(apcaLevel(-50), "headline");
+  assert.equal(apcaLevel(35), "non-text");
+  assert.equal(apcaLevel(10), "fail");
 });
