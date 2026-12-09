@@ -25,6 +25,7 @@ export function extractFromPixels(data: ArrayLike<number>, k: number): string[] 
         far = p;
       }
     }
+    if (fd <= 0) break; // every remaining pixel already matches a centre: no more distinct colours to find
     centres.push(far);
   }
   for (let it = 0; it < 10; it++) {

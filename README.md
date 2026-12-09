@@ -4,6 +4,8 @@ A small colour toolkit for TypeScript and JavaScript. No dependencies, no DOM ne
 
 It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so anyone can use it.
 
+**[Try it live](https://pulllkt.github.io/colour-kit/)**: a single page that runs only this library, in your browser. Nothing is uploaded or tracked.
+
 ## What it does
 
 - **Contrast**: WCAG relative luminance and contrast ratio, AA/AAA checks for one pair of colours, and black-or-white text for any background.
@@ -38,8 +40,11 @@ extractFromPixels(imageData.data, 5);
 
 ```bash
 npm install
-npm test
+npm test          # typecheck and run the tests
+npm run demo      # rebuild the demo's copy of the library and serve it at http://localhost:4173
 ```
+
+The demo lives in `docs/` and is served by GitHub Pages. `docs/lib/` is the compiled library, rebuilt by `npm run demo:build`.
 
 ## Status
 

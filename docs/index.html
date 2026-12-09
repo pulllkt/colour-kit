@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>colour-kit: try it</title>
+<meta name="description" content="A live demo of colour-kit, a small dependency-free colour toolkit: WCAG contrast, harmonies with locked swatches, colour names, colour-vision previews and palette extraction. Runs entirely in your browser.">
+<style>
+  :root { --ink:#111; --paper:#fafaf7; --line:#d9d9d2; --mute:#6b6b66; --accent:#3b3cf0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+  h1 { font-size:32px; margin:0 0 4px; letter-spacing:-.02em; }
+  h2 { font-size:20px; margin:0 0 4px; }
+  p { margin:0 0 12px; }
+  .lede { color:var(--mute); max-width:62ch; }
+  .links a { color:var(--accent); margin-right:16px; }
+  section { border-top:1px solid var(--line); padding:28px 0; }
+  .note { color:var(--mute); font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
+  label { font-size:14px; color:var(--mute); display:flex; gap:8px; align-items:center; }
+  select { max-width:100%; }
+  input[type=text], select { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  input[type=text] { width:110px; font-family:ui-monospace,Menlo,monospace; }
+  input[type=color] { width:44px; height:36px; padding:2px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { font:inherit; padding:7px 14px; border:1px solid var(--ink); border-radius:6px; background:var(--ink); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .sample { border-radius:10px; padding:20px 24px; border:1px solid var(--line); }
+  .sample .big { font-size:40px; font-weight:700; line-height:1.1; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .badge { padding:3px 10px; border-radius:99px; font-size:13px; border:1px solid currentColor; }
+  .ok { color:#116b34; background:#e6f6ec; } .no { color:#9a1b1b; background:#fbeaea; }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+  .sw { border-radius:10px; padding:14px 12px; min-height:150px; display:flex; flex-direction:column; justify-content:space-between; border:1px solid var(--line); }
+  .sw b { font-size:15px; } .sw code { font:13px ui-monospace,Menlo,monospace; cursor:pointer; background:none; border:0; padding:0; color:inherit; text-align:left; }
+  .sw .lock { align-self:flex-start; background:transparent; color:inherit; border:1px solid currentColor; padding:2px 10px; font-size:13px; }
+  .sw .lock[aria-pressed=true] { background:currentColor; } .sw .lock[aria-pressed=true] span { color:var(--bg); }
+  .bar { height:48px; border-radius:10px; border:1px solid var(--line); }
+  .css { font:13px ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 10px; overflow-wrap:anywhere; }
+  .views { display:grid; gap:10px; }
+  .view { display:grid; grid-template-columns:110px 1fr; gap:12px; align-items:center; }
+  .view .strip { display:flex; height:40px; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+  .view .strip i { flex:1; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip { display:flex; gap:8px; align-items:center; padding:4px 12px 4px 4px; border:1px solid var(--line); border-radius:99px; background:#fff; font-size:14px; cursor:pointer; }
+  .chip i { width:24px; height:24px; border-radius:50%; border:1px solid var(--line); }
+  canvas { max-width:100%; border-radius:10px; border:1px solid var(--line); }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:8px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  #toast.on { opacity:1; }
+  footer { border-top:1px solid var(--line); padding-top:20px; color:var(--mute); font-size:14px; }
+  @media (max-width:560px) { .view { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>colour-kit</h1>
+  <p class="lede">A small, dependency-free colour toolkit for TypeScript and JavaScript. Everything below is the library running live in your browser. Nothing is uploaded, nothing is tracked.</p>
+  <p class="links"><a href="https://github.com/pulllkt/colour-kit">Source on GitHub</a><a href="https://github.com/pulllkt/colour-kit#use">Usage</a></p>
+
+  <section id="contrast" aria-labelledby="h-contrast">
+    <h2 id="h-contrast">Contrast checker</h2>
+    <p class="note"><code>contrast()</code>, <code>passes()</code> and <code>readableOn()</code>. WCAG ratio for one pair of colours, not a verdict on a whole palette.</p>
+    <div class="row">
+      <label>Text <input type="color" id="fgPick" value="#3b3cf0" aria-label="Text colour picker"> <input type="text" id="fgHex" value="#3b3cf0" aria-label="Text colour hex" maxlength="7"></label>
+      <label>Background <input type="color" id="bgPick" value="#ffffff" aria-label="Background colour picker"> <input type="text" id="bgHex" value="#ffffff" aria-label="Background colour hex" maxlength="7"></label>
+      <button class="ghost" id="swap" type="button">Swap</button>
+    </div>
+    <div class="sample" id="sample">
+      <div class="big">Aa The quick brown fox</div>
+      <div>Body text at regular size, to see how it actually reads.</div>
+      <div class="badges" id="badges" aria-live="polite"></div>
+    </div>
+    <p class="note" id="readable"></p>
+  </section>
+
+  <section id="harmony" aria-labelledby="h-harmony">
+    <h2 id="h-harmony">Harmonies with locked swatches</h2>
+    <p class="note"><code>harmonise()</code>, <code>nameOf()</code>, <code>gradientOf()</code>. Lock a swatch and every new palette is built around it. Press the space bar to roll. Click a hex code to copy it.</p>
+    <div class="row">
+      <label>Relationship <select id="harmonySel"></select></label>
+      <span class="note" id="harmonyNote"></span>
+      <label>Colours <select id="count"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
+      <button id="roll" type="button">New palette</button>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="row"><div class="bar" id="gradient" style="flex:1;min-width:200px"></div></div>
+    <div class="css" id="css"></div>
+    <p class="note" style="margin-top:16px">Or start from a ready-made palette (<code>searchPalettes()</code>):</p>
+    <div class="row"><input type="text" id="palSearch" placeholder="wedding, calm, festival" aria-label="Search palettes" style="width:220px"></div>
+    <div class="chips" id="palettes"></div>
+  </section>
+
+  <section id="vision" aria-labelledby="h-vision">
+    <h2 id="h-vision">How everyone sees it</h2>
+    <p class="note"><code>simulate()</code>. Your current palette with a colour-vision difference. A design check, not a medical simulation.</p>
+    <div class="views" id="views"></div>
+  </section>
+
+  <section id="extract" aria-labelledby="h-extract">
+    <h2 id="h-extract">Colours from a picture</h2>
+    <p class="note"><code>extractPalette()</code>. Pick an image from your device. It is read in this page and never sent anywhere.</p>
+    <div class="row">
+      <input type="file" id="file" accept="image/*" aria-label="Choose an image">
+      <label>Colours <select id="k"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
+      <button class="ghost" id="useExtract" type="button" disabled>Use as palette</button>
+    </div>
+    <canvas id="preview" width="1" height="1" hidden></canvas>
+    <div class="chips" id="extracted"></div>
+  </section>
+
+  <section id="names" aria-labelledby="h-names">
+    <h2 id="h-names">Colour names</h2>
+    <p class="note"><code>nameOf()</code> and <code>searchColours()</code>. Type part of a name (try "kes" or "neel") or a hex code.</p>
+    <div class="row"><input type="text" id="nameSearch" value="#ffa31a" aria-label="Search colour names" style="width:220px"></div>
+    <div class="chips" id="nameResults"></div>
+  </section>
+
+  <footer>colour-kit is MIT licensed. Version 0.1, new and small; not on npm yet. Issues and pull requests are welcome on <a href="https://github.com/pulllkt/colour-kit">GitHub</a>.</footer>
+</main>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { clampHex, contrast, passes, readableOn, harmonise, HARMONIES, gradientOf, nameOf, searchColours, searchPalettes, simulate, VIEWS, extractPalette } from "./lib/index.js";
+
+const $ = (id) => document.getElementById(id);
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1400); };
+const copy = async (text) => { try { await navigator.clipboard.writeText(text); toast("Copied " + text); } catch { toast("Press Ctrl/Cmd+C to copy " + text); } };
+
+/* ---------- contrast ---------- */
+function syncPair(pick, hex) {
+  pick.addEventListener("input", () => { hex.value = pick.value; renderContrast(); });
+  hex.addEventListener("input", () => { const v = clampHex(hex.value); if (v) { pick.value = v; renderContrast(); } });
+}
+syncPair($("fgPick"), $("fgHex")); syncPair($("bgPick"), $("bgHex"));
+$("swap").onclick = () => {
+  const a = $("fgHex").value, b = $("bgHex").value;
+  $("fgHex").value = b; $("bgHex").value = a;
+  $("fgPick").value = clampHex(b) ?? $("fgPick").value; $("bgPick").value = clampHex(a) ?? $("bgPick").value;
+  renderContrast();
+};
+function renderContrast() {
+  const fg = clampHex($("fgHex").value), bg = clampHex($("bgHex").value);
+  if (!fg || !bg) return;
+  const r = contrast(fg, bg), p = passes(r);
+  $("sample").style.cssText = `background:${bg};color:${fg}`;
+  const badge = (label, ok) => `<span class="badge ${ok ? "ok" : "no"}">${ok ? "Pass" : "Fail"}: ${label}</span>`;
+  $("badges").innerHTML = `<span class="badge" style="background:#fff;color:#111">${r.toFixed(2)} : 1</span>` + badge("body text AA (4.5)", p.bodyAA) + badge("body text AAA (7)", p.bodyAAA) + badge("large text AA (3)", p.largeAA);
+  $("readable").textContent = `Easiest text colour on ${bg}: ${readableOn(bg)} (${nameOf(bg)}).`;
+}
+
+/* ---------- harmonies ---------- */
+HARMONIES.forEach((h) => $("harmonySel").add(new Option(h.name, h.id)));
+const showNote = () => { $("harmonyNote").textContent = HARMONIES.find((h) => h.id === $("harmonySel").value).note; };
+$("harmonySel").value = "triad"; showNote();
+let swatches = [];
+const size = () => Number($("count").value);
+function roll() {
+  const n = size();
+  while (swatches.length < n) swatches.push({ hex: "#000000", locked: false });
+  swatches = swatches.slice(0, n);
+  swatches = harmonise(swatches, $("harmonySel").value);
+  renderSwatches();
+}
+function renderSwatches() {
+  const box = $("swatches"); box.textContent = "";
+  swatches.forEach((s, i) => {
+    const fg = readableOn(s.hex);
+    const el = document.createElement("div");
+    el.className = "sw"; el.style.cssText = `background:${s.hex};color:${fg};--bg:${s.hex}`;
+    const lock = document.createElement("button");
+    lock.type = "button"; lock.className = "lock"; lock.setAttribute("aria-pressed", s.locked);
+    lock.innerHTML = `<span>${s.locked ? "Locked" : "Lock"}</span>`;
+    lock.onclick = () => { swatches[i].locked = !swatches[i].locked; renderSwatches(); };
+    const info = document.createElement("div");
+    const nm = document.createElement("b"); nm.textContent = nameOf(s.hex);
+    const code = document.createElement("code"); code.textContent = s.hex; code.tabIndex = 0; code.setAttribute("role", "button");
+    code.onclick = () => copy(s.hex); code.onkeydown = (e) => { if (e.key === "Enter") copy(s.hex); };
+    info.append(nm, document.createElement("br"), code);
+    el.append(lock, info); box.append(el);
+  });
+  const hexes = swatches.map((s) => s.hex), g = gradientOf(hexes);
+  $("gradient").style.background = g;
+  $("css").textContent = `background: ${g};`;
+  renderViews();
+}
+$("harmonySel").onchange = () => { showNote(); roll(); }; $("count").onchange = roll; $("roll").onclick = roll;
+document.addEventListener("keydown", (e) => { if (e.code === "Space" && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); roll(); } });
+$("css").onclick = () => copy($("css").textContent);
+
+function renderPalettes() {
+  const box = $("palettes"); box.textContent = "";
+  const found = searchPalettes($("palSearch").value, 8);
+  if (!found.length) { box.textContent = "No palette matches that."; return; }
+  found.forEach((p) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.innerHTML = `<span style="display:flex">${p.colours.map((c) => `<i style="background:${c};width:18px;height:24px;border-radius:0;border:0"></i>`).join("")}</span>${p.name}`;
+    b.onclick = () => { $("count").value = String(p.colours.length); swatches = p.colours.map((hex) => ({ hex, locked: false })); renderSwatches(); toast(`${p.name} loaded`); };
+    box.append(b);
+  });
+}
+$("palSearch").oninput = renderPalettes;
+
+/* ---------- vision ---------- */
+function renderViews() {
+  const box = $("views"); box.textContent = "";
+  VIEWS.forEach((v) => {
+    const row = document.createElement("div"); row.className = "view";
+    const lab = document.createElement("div"); lab.innerHTML = `<b>${v.name}</b><div class="note">${v.note}</div>`;
+    const strip = document.createElement("div"); strip.className = "strip";
+    swatches.forEach((s) => { const i = document.createElement("i"); i.style.background = simulate(s.hex, v.id); strip.append(i); });
+    row.append(lab, strip); box.append(row);
+  });
+}
+
+/* ---------- extraction ---------- */
+let extracted = [];
+$("file").onchange = () => {
+  const f = $("file").files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = $("preview"), s = Math.min(1, 480 / img.naturalWidth);
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.hidden = false;
+    extracted = extractPalette(img, img.naturalWidth, img.naturalHeight, Number($("k").value));
+    renderExtracted(); URL.revokeObjectURL(url);
+    img.dataset.ok = "1"; window.__img = img;
+  };
+  img.onerror = () => { toast("That file could not be read as an image"); URL.revokeObjectURL(url); };
+  img.src = url;
+};
+$("k").onchange = () => { const img = window.__img; if (img) { extracted = extractPalette(img, img.naturalWidth, img.naturalHeight, Number($("k").value)); renderExtracted(); } };
+function renderExtracted() {
+  const box = $("extracted"); box.textContent = "";
+  extracted.forEach((hex) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.innerHTML = `<i style="background:${hex}"></i>${hex} · ${nameOf(hex)}`; b.onclick = () => copy(hex); box.append(b);
+  });
+  $("useExtract").disabled = !extracted.length;
+}
+$("useExtract").onclick = () => { if (!extracted.length) return; $("count").value = String([3,4,5,6,8].includes(extracted.length) ? extracted.length : 5); swatches = extracted.map((hex) => ({ hex, locked: false })); renderSwatches(); location.hash = "harmony"; };
+
+/* ---------- names ---------- */
+function renderNames() {
+  const box = $("nameResults"); box.textContent = "";
+  const found = searchColours($("nameSearch").value, 12);
+  if (!found.length) { box.textContent = "No colour with that name."; return; }
+  found.forEach((f) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.innerHTML = `<i style="background:${f.hex}"></i>${f.name} · ${f.hex}`; b.onclick = () => copy(f.hex); box.append(b);
+  });
+}
+$("nameSearch").oninput = renderNames;
+
+renderContrast(); roll(); renderPalettes(); renderNames();
+</script>
+</body>
+</html>

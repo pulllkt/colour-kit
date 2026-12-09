@@ -19,7 +19,9 @@
   ],
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test dist/test/colour-kit.test.js"
+    "test": "tsc && node --test dist/test/colour-kit.test.js",
+    "demo:build": "tsc && mkdir -p docs/lib && cp dist/src/*.js docs/lib/",
+    "demo": "npm run demo:build && node scripts/serve.mjs"
   },
   "keywords": [
     "colour",

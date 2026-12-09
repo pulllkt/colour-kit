@@ -116,3 +116,12 @@ test("extractFromPixels finds the dominant colours, darkest first, ignoring tran
   assert.equal(out[1], "#fafafa");
   assert.deepEqual(extractFromPixels([], 3), []);
 });
+
+test("extractFromPixels never returns duplicates when the picture has fewer colours than asked for", () => {
+  const px: number[] = [];
+  for (let i = 0; i < 40; i++) px.push(224, 49, 49, 255);
+  for (let i = 0; i < 40; i++) px.push(47, 128, 237, 255);
+  const out = extractFromPixels(px, 5);
+  assert.deepEqual(out, ["#e03131", "#2f80ed"]);
+  assert.deepEqual(extractFromPixels([10, 10, 10, 255], 4), ["#0a0a0a"]);
+});
