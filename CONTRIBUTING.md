@@ -30,7 +30,7 @@ You need Node 20 or newer.
 | `src/oklch.ts` | OKLab, OKLCH and perceptual ladders |
 | `src/css.ts` | CSS Color 4 string output |
 | `src/harmony.ts` | HSL, harmonies with locked swatches (HSL and OKLCH) |
-| `src/names.ts` | colour names (English and Hindi) and ready-made palettes |
+| `src/names.ts` | colour names (English, Hindi, Tamil, Bengali and Marathi) and ready-made palettes |
 | `src/vision.ts` | colour-vision previews |
 | `src/extract.ts` | dominant colours from pixels |
 | `docs/` | the live demo (static, no build step) |

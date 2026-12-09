@@ -1,4 +1,4 @@
-/** Everyday colour names (English and Hindi), nearest-name lookup, and ready-made palettes you can search by mood. */
+/** Everyday colour names (English, Hindi, Tamil, Bengali and Marathi), nearest-name lookup, and ready-made palettes you can search by mood. */
 import { clampHex, toRgb } from "./core.js";
 
 export const COLOUR_NAMES: [string, string][] = [
@@ -12,6 +12,7 @@ export const COLOUR_NAMES: [string, string][] = [
   ["Peach", "#ffc9a3"], ["Mint", "#a8e6cf"], ["Olive", "#6b7a2b"], ["Moss", "#4a5d23"], ["Rust", "#a63f1f"], ["Terracotta", "#c8643c"],
   ["Lavender", "#c7b8f5"], ["Powder", "#cfe4f7"],
   ["Kesar", "#ffa31a"], ["Haldi", "#f2b705"], ["Sindoor", "#d7261e"], ["Gulab", "#e8508a"], ["Mehendi", "#5a6b1f"], ["Neel", "#1f3a93"],
+  ["Sivappu", "#d8232a"], ["Pachai", "#1e8e4a"], ["Manjal", "#f0b400"], ["Karuppu", "#1a1a1e"], ["Beguni", "#6a2fb3"], ["Holud", "#e8a90c"], ["Golapi", "#ef6ea0"], ["Komola", "#f2751f"], ["Hirva", "#2e7d32"], ["Pivla", "#f7c948"], ["Keshari", "#ff6f00"], ["Tapkiri", "#7a5230"],
   ["Jamun", "#4a1f5c"], ["Nimbu", "#e3ec5a"], ["Anaar", "#b3202a"], ["Kajal", "#16161a"], ["Sandal", "#d9b98c"], ["Chai", "#a8693a"],
   ["Peacock", "#0b7a8c"], ["Turmeric", "#d99a00"], ["Chilli", "#c4321a"], ["Mustard", "#d6a21d"], ["Brick", "#8f3b2b"], ["Clay", "#b86f4a"],
   ["Khaki", "#b9a56a"], ["Fern", "#4f8a4b"], ["Pine", "#1b4d3e"], ["Jade", "#2aa876"], ["Seafoam", "#8fe3c8"], ["Ice", "#d7f0f7"],

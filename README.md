@@ -15,7 +15,7 @@ It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so a
 - **OKLCH**: convert any colour to OKLab or OKLCH and back, with gamut-safe chroma reduction, and nine-step tint and shade ladders that are even in perceived lightness (HSL ladders are not).
 - **Harmonies**: analogous, complementary, split, triad, square, mono and shades. Lock any swatch and the rest are built around it. Pass your own `rand` for repeatable results. `harmonise()` works in HSL; `harmoniseOklch()` uses the same relationships but gives every swatch the same perceived lightness.
 - **CSS output**: `toCss()` formats any colour as `hex`, `rgb()`, `hsl()` or `oklch()` (CSS Color 4), checked against what browsers render.
-- **Names**: the nearest everyday name for any colour, from a list of 92 English and Hindi names (Kesar, Haldi, Neel, Mehendi and others), plus search by name or hex.
+- **Names**: the nearest everyday name for any colour, from a list of 104 English, Hindi, Tamil, Bengali and Marathi names (Kesar, Haldi, Neel, Mehendi and others), plus search by name or hex.
 - **Palettes**: nineteen ready-made palettes you can search by mood ("wedding", "calm", "festival").
 - **Colour-vision preview**: an approximation of how a colour looks with protan, deutan or tritan vision. A design check, not a medical simulation.
 - **Extraction**: the dominant colours of a picture by k-means clustering, from raw RGBA pixels (works in Node) or straight from an image in the browser.
