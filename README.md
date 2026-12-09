@@ -1,6 +1,6 @@
 # colour-kit
 
-[![CI](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml)
+[![CI](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pulllkt/colour-kit/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/colour-kit)](https://www.npmjs.com/package/colour-kit)
 
 A small colour toolkit for TypeScript and JavaScript. No dependencies, no DOM needed (except one optional browser helper), MIT licensed.
 
@@ -19,6 +19,14 @@ It is the colour engine behind the Colour Lab in Dā Art Studio, pulled out so a
 - **Palettes**: nineteen ready-made palettes you can search by mood ("wedding", "calm", "festival").
 - **Colour-vision preview**: an approximation of how a colour looks with protan, deutan or tritan vision. A design check, not a medical simulation.
 - **Extraction**: the dominant colours of a picture by k-means clustering, from raw RGBA pixels (works in Node) or straight from an image in the browser.
+
+## Install
+
+```bash
+npm install colour-kit
+```
+
+It ships its own TypeScript types and works in Node 20 or newer and in modern browsers.
 
 ## Use
 
@@ -57,7 +65,7 @@ The demo lives in `docs/` and is served by GitHub Pages. `docs/lib/` is the comp
 
 ## Status
 
-Version 0.3, new and small. It has not been published to npm yet. Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Version 0.3, new and small. Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 APCA is still a draft standard. Use `contrast()` wherever you must meet WCAG 2 AA or AAA.
 
