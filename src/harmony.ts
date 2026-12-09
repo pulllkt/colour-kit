@@ -1,5 +1,6 @@
 /** HSL conversion and palette generation by colour relationship, with locked colours kept as they are. */
 import { clampHex, toRgb } from "./core.js";
+import { oklchToHex, toOklch } from "./oklch.js";
 
 /** Hue in degrees (0 to 360), saturation and lightness as percentages (0 to 100). */
 export const rgbToHsl = (hex: string): [number, number, number] => {
@@ -47,7 +48,7 @@ export const HARMONIES: { id: Harmony; name: string; note: string }[] = [
 ];
 
 /** The hue offsets each relationship uses, from the anchor colour's hue. They repeat, nudged, past their length. */
-const OFFSETS: Record<Exclude<Harmony, "mono" | "shades">, number[]> = {
+export const HUE_OFFSETS: Record<Exclude<Harmony, "mono" | "shades">, number[]> = {
   free: [0, 52, 104, 156, 208, 260, 312, 26],
   analogous: [0, 22, 44, -22, -44, 66, -66, 88],
   complementary: [0, 180, 16, 196, 32, 212, -16, 164],
@@ -75,12 +76,50 @@ export function harmonise(swatches: Swatch[], harmony: Harmony, rand: () => numb
       const sat = harmony === "mono" ? Math.max(30, baseSat) : Math.max(24, baseSat - 18 + t * 10);
       return { ...s, hex: hslToHex(baseHue + (harmony === "mono" ? rand() * 8 - 4 : 0), sat, light) };
     }
-    const offs = OFFSETS[harmony];
+    const offs = HUE_OFFSETS[harmony];
     const lap = Math.floor(i / offs.length);
     const hue = baseHue + offs[i % offs.length] + lap * 11 + (harmony === "free" ? rand() * 12 - 6 : rand() * 6 - 3);
     const sat = harmony === "analogous" ? 52 + rand() * 30 : 62 + rand() * 32;
     const light = 40 + ((i * 13) % 32) + rand() * 6;
     return { ...s, hex: hslToHex(hue, sat, Math.min(82, light)) };
+  });
+}
+
+/** Options for `harmoniseOklch`. */
+export type OklchOptions = {
+  /** Perceived lightness for every new swatch, 0 to 1. Defaults to the locked swatch's own, else 0.72. */
+  lightness?: number;
+  /** Chroma (colourfulness) for every new swatch, about 0 to 0.3. Defaults to the locked swatch's own, else 0.14. */
+  chroma?: number;
+};
+
+/**
+ * Like `harmonise`, with the same hue relationships, but built in OKLCH so every new swatch has the same perceived
+ * lightness (and chroma). In HSL, a yellow and a blue at the same lightness value look very different in brightness;
+ * here they match. Colours too vivid for sRGB have their chroma reduced to fit. `mono` and `shades` step evenly in
+ * lightness from light to dark instead. Locked swatches are kept exactly, and the first one anchors hue.
+ */
+export function harmoniseOklch(
+  swatches: Swatch[],
+  harmony: Harmony,
+  rand: () => number = Math.random,
+  options: OklchOptions = {},
+): Swatch[] {
+  const n = swatches.length;
+  const anchor = swatches.find((s) => s.locked);
+  const [aL, aC, aH] = anchor ? toOklch(anchor.hex) : [0.72, 0.14, rand() * 360];
+  const L = options.lightness ?? aL;
+  const C = options.chroma ?? Math.max(aC, 0.04);
+  return swatches.map((s, i) => {
+    if (s.locked) return s;
+    if (harmony === "mono" || harmony === "shades") {
+      const t = n === 1 ? 0.5 : i / (n - 1);
+      return { ...s, hex: oklchToHex(0.94 - t * 0.68, C, aH + (harmony === "mono" ? rand() * 8 - 4 : 0)) };
+    }
+    const offs = HUE_OFFSETS[harmony];
+    const lap = Math.floor(i / offs.length);
+    const hue = aH + offs[i % offs.length] + lap * 11 + (harmony === "free" ? rand() * 12 - 6 : rand() * 6 - 3);
+    return { ...s, hex: oklchToHex(L + (rand() * 0.02 - 0.01), C + (rand() * 0.03 - 0.015), hue) };
   });
 }
 

@@ -28,7 +28,8 @@ You need Node 20 or newer.
 | `src/core.ts` | hex parsing, WCAG luminance and contrast |
 | `src/apca.ts` | APCA contrast |
 | `src/oklch.ts` | OKLab, OKLCH and perceptual ladders |
-| `src/harmony.ts` | HSL, harmonies with locked swatches |
+| `src/css.ts` | CSS Color 4 string output |
+| `src/harmony.ts` | HSL, harmonies with locked swatches (HSL and OKLCH) |
 | `src/names.ts` | colour names (English and Hindi) and ready-made palettes |
 | `src/vision.ts` | colour-vision previews |
 | `src/extract.ts` | dominant colours from pixels |

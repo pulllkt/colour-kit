@@ -22,6 +22,9 @@ import {
   toOklch,
   oklchToHex,
   ladderOklch,
+  toCss,
+  harmoniseOklch,
+  HARMONIES,
 } from "../src/index.js";
 
 test("clampHex normalises and rejects", () => {
@@ -187,4 +190,64 @@ test("apcaLevel maps Lc to the usual guide levels by magnitude", () => {
   assert.equal(apcaLevel(-50), "headline");
   assert.equal(apcaLevel(35), "non-text");
   assert.equal(apcaLevel(10), "fail");
+});
+
+test("toCss formats CSS Color 4 strings", () => {
+  assert.equal(toCss("#ff0000", "oklch"), "oklch(62.8% 0.258 29.2)");
+  assert.equal(toCss("#ff0000", "hsl"), "hsl(0 100% 50%)");
+  assert.equal(toCss("#ff0000", "rgb"), "rgb(255 0 0)");
+  assert.equal(toCss("#F00", "hex"), "#ff0000");
+  assert.equal(toCss("#ffffff", "oklch"), "oklch(100% 0 0)");
+  assert.equal(toCss("#000000", "oklch"), "oklch(0% 0 0)");
+  assert.equal(toCss("#3b3cf0", "oklch"), "oklch(49.6% 0.257 271.7)");
+  assert.equal(toCss("#3b3cf0"), "#3b3cf0");
+  assert.equal(toCss("not a colour", "rgb"), "rgb(0 0 0)");
+});
+
+const seededRand = () => {
+  let s = 7;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+};
+const blank = (n: number) => Array.from({ length: n }, () => ({ hex: "#000000", locked: false }));
+
+test("harmoniseOklch holds perceived lightness steady for every hue relationship", () => {
+  for (const h of HARMONIES.filter((x) => x.id !== "mono" && x.id !== "shades")) {
+    const out = harmoniseOklch(blank(6), h.id, seededRand());
+    for (const s of out) {
+      assert.match(s.hex, /^#[0-9a-f]{6}$/);
+      near(toOklch(s.hex)[0], 0.72, 0.03, `${h.id} ${s.hex}`);
+    }
+  }
+});
+
+test("harmoniseOklch is much more even in lightness than harmonise (HSL) for the same hues", () => {
+  const spread = (hexes: string[]) => {
+    const ls = hexes.map((h) => toOklch(h)[0]);
+    return Math.max(...ls) - Math.min(...ls);
+  };
+  const hsl = spread(harmonise(blank(6), "triad", seededRand()).map((s) => s.hex));
+  const ok = spread(harmoniseOklch(blank(6), "triad", seededRand()).map((s) => s.hex));
+  assert.ok(ok < 0.05, `oklch spread ${ok}`);
+  assert.ok(hsl > 0.2, `hsl spread ${hsl}`);
+});
+
+test("harmoniseOklch keeps locked swatches, anchors on them, and is repeatable", () => {
+  const start = [{ hex: "#3b3cf0", locked: true }, ...blank(4)];
+  const a = harmoniseOklch(start, "triad", seededRand());
+  const b = harmoniseOklch(start, "triad", seededRand());
+  assert.deepEqual(a, b);
+  assert.equal(a[0].hex, "#3b3cf0");
+  const target = toOklch("#3b3cf0")[0];
+  for (const s of a.slice(1)) near(toOklch(s.hex)[0], target, 0.03, s.hex);
+});
+
+test("harmoniseOklch honours lightness and chroma options, and mono steps light to dark", () => {
+  const out = harmoniseOklch(blank(5), "square", seededRand(), { lightness: 0.5, chroma: 0.05 });
+  for (const s of out) {
+    const [L, C] = toOklch(s.hex);
+    near(L, 0.5, 0.03, s.hex);
+    near(C, 0.05, 0.03, s.hex);
+  }
+  const lights = harmoniseOklch(blank(5), "mono", seededRand()).map((s) => toOklch(s.hex)[0]);
+  assert.deepEqual([...lights].sort((x, y) => y - x), lights);
 });

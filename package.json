@@ -1,9 +1,21 @@
 {
   "name": "colour-kit",
-  "version": "0.2.0",
-  "description": "Small, dependency-free colour toolkit: WCAG and APCA contrast, OKLCH, harmonies with locked swatches, nearest colour names, colour-vision previews and palette extraction from pixels.",
+  "version": "0.3.0",
+  "description": "Small, dependency-free colour toolkit: WCAG and APCA contrast, OKLCH, harmonies with locked swatches, CSS Color 4 output, nearest colour names, colour-vision previews and palette extraction from pixels.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pulllkt/colour-kit.git"
+  },
+  "homepage": "https://pulllkt.github.io/colour-kit/",
+  "bugs": {
+    "url": "https://github.com/pulllkt/colour-kit/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "exports": {
@@ -21,7 +33,8 @@
     "build": "tsc",
     "test": "tsc && node --test dist/test/colour-kit.test.js",
     "demo:build": "tsc && mkdir -p docs/lib && cp dist/src/*.js docs/lib/",
-    "demo": "npm run demo:build && node scripts/serve.mjs"
+    "demo": "npm run demo:build && node scripts/serve.mjs",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "colour",
