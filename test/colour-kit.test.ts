@@ -92,6 +92,13 @@ test("nameOf finds the exact and the nearest name", () => {
   assert.equal(nameOf("#fe4d0c"), "Vermilion");
 });
 
+test("nameOf and searchColours find the Tamil, Bengali and Marathi names", () => {
+  assert.equal(nameOf("#d8232a"), "Sivappu");
+  assert.equal(nameOf("#6a2fb3"), "Beguni");
+  assert.equal(searchColours("komola")[0].name, "Komola");
+  assert.equal(searchColours("keshari")[0].name, "Keshari");
+});
+
 test("search finds by name, partial name and hex", () => {
   assert.equal(searchColours("kes")[0].name, "Kesar");
   assert.equal(searchColours("#ffa31a")[0].name, "Kesar");
